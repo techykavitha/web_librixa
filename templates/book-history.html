@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Book History | LIBRIXA</title>
+<style>
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f3f5ff;}
+.hero{height:200px;background:linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)),url("{{ url_for('static',filename='library.avif') }}");background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:white;text-align:center;}
+.hero h1{letter-spacing:6px;font-size:42px;margin:0;}
+.hero p{margin-top:8px;font-size:16px;opacity:0.9;}
+.history-box{max-width:1200px;margin:-60px auto 50px;background:white;border-radius:20px;padding:35px;box-shadow:0 25px 60px rgba(0,0,0,0.12);}
+.history-box h2{text-align:center;color:#3b4293;margin-bottom:30px;}
+h3{color:#3b4293;margin:30px 0 10px;}
+table{width:100%;border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;}
+thead th{background:#3b4293;color:white;padding:14px;font-size:15px;}
+thead th:first-child{border-top-left-radius:14px;}
+thead th:last-child{border-top-right-radius:14px;}
+tbody td{padding:13px;text-align:center;border-bottom:1px solid #e6e8f0;color:#1f2937;}
+tbody tr:nth-child(even){background:#f7f8ff;}
+tbody tr:hover{background:#eef1ff;}
+.empty{text-align:center;margin-top:10px;color:#6b7280;}
+.back-btn{margin:35px auto 0;display:block;background:#3b4293;color:white;border:none;padding:14px 34px;border-radius:999px;font-size:15px;cursor:pointer;box-shadow:0 10px 25px rgba(59,66,147,0.4);}
+.back-btn:hover{background:#2e357d;}
+</style>
+</head>
+<body>
+<div class="hero"><div><h1>LIBRIXA</h1><p>Past Book Activity</p></div></div>
+<div class="history-box">
+    <h2>📘 Book History</h2>
+    <h3>➕ Added Books</h3>
+    <table>
+        <thead><tr><th>Date & Time</th><th>Title</th><th>Author</th><th>Quantity</th></tr></thead>
+        <tbody>
+        {% for h in added %}
+        <tr>
+            <td>{{ h.time.strftime('%d %b %Y, %I:%M %p') }}</td>
+            <td>{{ h.title }}</td>
+            <td>{{ h.author }}</td>
+            <td>{{ h.quantity }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">No added history</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <h3>➖ Removed / Deleted Books</h3>
+    <table>
+        <thead><tr><th>Date & Time</th><th>Title</th><th>Author</th><th>Quantity</th></tr></thead>
+        <tbody>
+        {% for h in removed %}
+        <tr>
+            <td>{{ h.time.strftime('%d %b %Y, %I:%M %p') }}</td>
+            <td>{{ h.title }}</td>
+            <td>{{ h.author }}</td>
+            <td>{{ h.quantity }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">No removed or deleted history</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <button class="back-btn" onclick="location.href='{{ url_for('admin_dashboard') }}'">⬅ Back to Dashboard</button>
+</div>
+<footer style="background:#0f172a;color:#cbd5f5;text-align:center;padding:18px;">© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

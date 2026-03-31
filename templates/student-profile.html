@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Profile | LIBRIXA</title>
+<style>
+body{margin:0;font-family:Arial;background:#f4f6f8;}
+.banner{height:160px;background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),url("{{ url_for('static',filename='library.avif') }}");background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;text-align:center;color:white;}
+.banner h1{letter-spacing:6px;font-size:34px;margin:0;}
+.banner p{margin-top:6px;font-size:16px;opacity:0.9;}
+.container{max-width:500px;margin:30px auto;background:white;padding:25px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+h3{text-align:center;margin-bottom:20px;}
+input,select{width:100%;padding:10px;margin-bottom:14px;border-radius:6px;border:1px solid #ccc;}
+button{width:100%;padding:12px;border-radius:999px;border:none;background:#3b4293;color:white;cursor:pointer;font-size:15px;}
+.back-btn{margin-top:12px;background:#555;}
+.flash{padding:10px 16px;border-radius:8px;margin:10px 0;font-size:14px;text-align:center;}
+.flash-success{background:#dcfce7;color:#15803d;}
+.reg-display{text-align:center;font-size:13px;color:#666;margin-bottom:16px;}
+</style>
+</head>
+<body>
+<div class="banner"><div><h1>LIBRIXA</h1><p>Student Profile</p></div></div>
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash flash-{{cat}}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <h3>My Profile</h3>
+    <div class="reg-display">Reg No: <strong>{{ student.reg_no }}</strong></div>
+    <form method="POST">
+        <input type="text" name="name" placeholder="Full Name" value="{{ student.name }}">
+        <input type="email" name="email" placeholder="Email" value="{{ student.email }}">
+        <input type="text" name="phone" placeholder="Phone Number" value="{{ student.phone }}">
+        <select name="department">
+            <option value="">Select Department</option>
+            {% for d in ['CSE','ECE','EEE','MECH','CIVIL'] %}
+            <option value="{{ d }}" {{ 'selected' if student.department == d }}>{{ d }}</option>
+            {% endfor %}
+        </select>
+        <select name="year">
+            <option value="">Select Year</option>
+            {% for y,label in [('1','1st Year'),('2','2nd Year'),('3','3rd Year'),('4','4th Year')] %}
+            <option value="{{ y }}" {{ 'selected' if student.year == y }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Save Profile</button>
+    </form>
+    <button class="back-btn" onclick="location.href='{{ url_for('student_dashboard') }}'">← Back to Dashboard</button>
+</div>
+<footer style="margin-top:30px;background:#0f172a;color:#cbd5f5;text-align:center;padding:18px;">© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

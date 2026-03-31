@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LIBRIXA | Student Dashboard</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    html, body { height: 100%; }
+    body { background: #f4f6f8; display: flex; flex-direction: column; min-height: 100vh; }
+
+    .header {
+      background-image: url("{{ url_for('static', filename='library.avif') }}");
+      background-size: cover; background-position: center;
+      height: 140px; display: flex; align-items: center; justify-content: center;
+      color: white; text-align: center; flex-shrink: 0;
+    }
+    .header h1 { font-size: 42px; letter-spacing: 3px; }
+    .header p  { margin-top: 6px; font-size: 17px; opacity: 0.9; }
+
+    .container { flex: 1; padding: 40px; text-align: center; }
+
+    .welcome { font-size: 26px; margin-bottom: 35px; color: #222; font-weight: 500; }
+
+    .cards { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
+
+    .card {
+      background: white; width: 220px; padding: 30px 20px;
+      border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+    .card:hover { transform: translateY(-8px); }
+    .card .icon { font-size: 32px; margin-bottom: 10px; }
+    .card h3 { font-size: 18px; margin-bottom: 8px; }
+    .card button {
+      background: #2f3e9e; color: white; border: none;
+      padding: 10px 28px; border-radius: 20px; cursor: pointer;
+      font-size: 14px; margin-top: 10px;
+    }
+    .card button:hover { background: #1f2d7a; }
+
+
+
+    .logout { margin-top: 45px; }
+    .logout button {
+      background: #4b63ff; padding: 12px 38px; font-size: 15px;
+      border-radius: 25px; border: none; color: white; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(75,99,255,0.4);
+    }
+
+    footer {
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #0b1026, #1b255c);
+      color: #ddd; padding: 22px; text-align: center; font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header"><div><h1>LIBRIXA</h1><p>Student Dashboard</p></div></div>
+
+  <div class="container">
+    <div class="welcome">Welcome, {{ student.name or student.reg_no }}</div>
+    <div class="cards">
+      <div class="card">
+        <div class="icon">👤</div>
+        <h3>Profile</h3>
+        <button onclick="location.href='{{ url_for('student_profile') }}'">Open</button>
+      </div>
+      <div class="card">
+        <div class="icon">📚</div>
+        <h3>Borrow Books</h3>
+        <button onclick="location.href='{{ url_for('student_search') }}'">Open</button>
+      </div>
+      <div class="card">
+        <div class="icon">💰</div>
+        <h3>Late Fee Payment</h3>
+        <button onclick="location.href='{{ url_for('late_fee') }}'">Open</button>
+      </div>
+      <div class="card">
+        <div class="icon">🔁</div>
+        <h3>Return Books</h3>
+        <button onclick="location.href='{{ url_for('return_books') }}'">Open</button>
+      </div>
+      <div class="card canvas-card">
+        <div class="icon">🎨</div>
+        <h3>Canvas</h3>
+        <button onclick="location.href='{{ url_for('canvas_page') }}'">Open</button>
+      </div>
+    </div>
+    <div class="logout">
+      <button onclick="location.href='{{ url_for('student_logout') }}'">Logout</button>
+    </div>
+  </div>
+
+  <footer>© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

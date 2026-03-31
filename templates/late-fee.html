@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Late Fee Payment | LIBRIXA</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;font-family:Arial;background:#f4f6f8;display:flex;flex-direction:column;min-height:100vh;}
+.banner{height:160px;background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),url("{{ url_for('static',filename='library.avif') }}");background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;text-align:center;color:white;}
+.banner h1{margin:0;letter-spacing:6px;font-size:34px;}
+.banner p{margin-top:6px;font-size:16px;opacity:0.9;}
+.container{padding:30px;flex:1;}
+h2{margin-bottom:16px;}
+table{width:100%;background:white;border-collapse:collapse;}
+th,td{border:1px solid #ccc;padding:12px;text-align:center;}
+th{background:#222;color:white;}
+.fee-amt{color:crimson;font-weight:bold;}
+.total{margin-top:20px;font-size:18px;font-weight:bold;color:#1e3a8a;}
+.pay-btn{padding:10px 30px;border:none;border-radius:20px;background:#3b4293;color:white;cursor:pointer;font-size:15px;margin-right:10px;margin-top:15px;}
+.pay-btn:hover{background:#2e357d;}
+.no-fee{text-align:center;color:#15803d;font-size:16px;padding:20px;}
+footer{margin-top:auto;}
+</style>
+</head>
+<body>
+<div class="banner"><div><h1>LIBRIXA</h1><p>Late Fee Payment</p></div></div>
+<div class="container">
+<h2>💰 Late Fee Details</h2>
+<table>
+<thead><tr><th>Book</th><th>Borrow Date</th><th>Due Date</th><th>Days Late</th><th>Late Fee (₹)</th></tr></thead>
+<tbody>
+{% for item in fee_data %}
+<tr>
+    <td>{{ item.record.book.title }}</td>
+    <td>{{ item.record.borrow_date.strftime('%d %b %Y') }}</td>
+    <td>{{ item.record.due_date.strftime('%d %b %Y') }}</td>
+    <td>{{ item.days_late }}</td>
+    <td class="{{ 'fee-amt' if item.fee > 0 }}">₹{{ item.fee }}</td>
+</tr>
+{% else %}
+<tr><td colspan="5" class="no-fee">No borrowed books</td></tr>
+{% endfor %}
+</tbody>
+</table>
+
+{% if fee_data %}
+<div class="total">Total Late Fee: ₹{{ total }}</div>
+<br>
+<button class="pay-btn" onclick="payFee({{ total }})">Pay Fee</button>
+{% endif %}
+<button class="pay-btn" onclick="location.href='{{ url_for('student_dashboard') }}'">← Back</button>
+</div>
+<footer style="background:#0f172a;color:#cbd5f5;text-align:center;padding:18px;">© Kavitha | Registration No: 24BCE1739</footer>
+<script>
+function payFee(total) {
+    if (total === 0) { alert('No late fee to pay 🎉'); return; }
+    alert('Payment successful ₹' + total);
+}
+</script>
+</body>
+</html>

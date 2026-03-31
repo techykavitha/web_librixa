@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Return Books | LIBRIXA</title>
+<style>
+html,body{height:100%;} body{margin:0;font-family:Arial;background:#f4f6f8;display:flex;flex-direction:column;min-height:100vh;}
+.banner{height:160px;background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),url("{{ url_for('static',filename='library.avif') }}");background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;text-align:center;color:white;}
+.banner h1{margin:0;letter-spacing:6px;font-size:34px;}
+.banner p{margin-top:6px;font-size:16px;opacity:0.9;}
+.main-content{flex:1;padding:30px;}
+h2{margin-bottom:16px;}
+table{width:100%;background:white;border-collapse:collapse;}
+th,td{border:1px solid #ccc;padding:12px;text-align:center;}
+th{background:#222;color:white;}
+.overdue{color:crimson;font-weight:bold;}
+button{padding:6px 18px;border:none;border-radius:20px;background:#3b4293;color:white;cursor:pointer;}
+button:hover{background:#2e357d;}
+.back-btn{display:block;margin:20px auto 0;padding:12px 36px;border-radius:999px;font-size:15px;}
+.empty{text-align:center;color:#6b7280;padding:20px;}
+.flash{padding:10px 16px;border-radius:8px;margin:10px 0;font-size:14px;}
+.flash-success{background:#dcfce7;color:#15803d;}
+</style>
+</head>
+<body>
+<div class="banner"><div><h1>LIBRIXA</h1><p>Return Borrowed Books</p></div></div>
+<div class="main">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}<div class="flash flash-{{cat}}">{{ msg }}</div>{% endfor %}
+{% endwith %}
+<h2>🔁 Return Borrowed Books</h2>
+<table>
+<thead><tr><th>Book ID</th><th>Title</th><th>Borrow Date</th><th>Due Date</th><th>Days</th><th>Action</th></tr></thead>
+<tbody>
+{% for b in borrows %}
+<tr>
+    <td>{{ b.book.book_id }}</td>
+    <td>{{ b.book.title }}</td>
+    <td>{{ b.borrow_date.strftime('%d %b %Y') }}</td>
+    <td class="{{ 'overdue' if b.due_date < now }}">
+        {{ b.due_date.strftime('%d %b %Y') }}
+        {% if b.due_date < now %} ⚠️{% endif %}
+    </td>
+    <td>{{ b.days }}</td>
+    <td>
+        <form method="POST" style="display:inline">
+            <input type="hidden" name="record_id" value="{{ b.id }}">
+            <button type="submit">Return</button>
+        </form>
+    </td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="empty">No borrowed books</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<button class="back-btn" onclick="location.href='{{ url_for('student_dashboard') }}'">← Back</button>
+</div>
+<footer style="flex-shrink:0;background:#0f172a;color:#cbd5f5;text-align:center;padding:18px;">© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

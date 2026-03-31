@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Borrow Book | LIBRIXA</title>
+<style>
+body{font-family:Arial;background:#f4f6f8;padding:30px;}
+.hero{height:120px;background:linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)),url("{{ url_for('static',filename='library.avif') }}");background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:white;text-align:center;margin:-30px -30px 30px;}
+.hero h1{margin:0;letter-spacing:6px;font-size:32px;}
+.hero p{margin-top:6px;font-size:14px;opacity:0.9;}
+.form-card{max-width:400px;margin:0 auto;background:white;padding:30px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.12);}
+h2{margin-bottom:20px;color:#3b4293;}
+.field{margin-bottom:16px;}
+label{display:block;font-size:13px;color:#555;margin-bottom:4px;font-weight:600;}
+input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #ccc;font-size:15px;}
+input[readonly]{background:#f0f2f8;color:#555;}
+button{width:100%;padding:12px;border-radius:20px;border:none;background:#3b4293;color:white;cursor:pointer;font-size:15px;margin-top:10px;}
+button:hover{background:#2e357d;}
+.btn-back{background:#6b7280;margin-top:8px;}
+.flash{padding:10px 16px;border-radius:8px;margin:10px 0;font-size:14px;}
+.flash-error{background:#fee2e2;color:#b91c1c;}
+</style>
+</head>
+<body>
+<div class="hero"><div><h1>LIBRIXA</h1><p>Borrow Book</p></div></div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}<div class="flash flash-{{cat}}">{{ msg }}</div>{% endfor %}
+{% endwith %}
+<div class="form-card">
+    <h2>📚 Borrow Book</h2>
+    <form method="POST">
+        <input type="hidden" name="bookId" value="{{ book.book_id }}">
+        <div class="field">
+            <label>Book ID</label>
+            <input type="text" value="{{ book.book_id }}" readonly>
+        </div>
+        <div class="field">
+            <label>Title</label>
+            <input type="text" value="{{ book.title }}" readonly>
+        </div>
+        <div class="field">
+            <label>Author</label>
+            <input type="text" value="{{ book.author }}" readonly>
+        </div>
+        <div class="field">
+            <label>Number of Days</label>
+            <select name="days" required>
+                <option value="">Select days</option>
+                {% for i in range(1,8) %}
+                <option value="{{ i }}">{{ i }} day{{ 's' if i > 1 }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit">✅ Confirm Borrow</button>
+        <button type="button" class="btn-back" onclick="location.href='{{ url_for('student_search') }}'">← Back</button>
+    </form>
+</div>
+<footer style="margin-top:40px;background:#0f172a;color:#cbd5f5;text-align:center;padding:18px;">© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

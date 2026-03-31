@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Remove Books | LIBRIXA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+body{margin:0;font-family:Arial;background:#f4f6f8;}
+.hero{height:140px;background:linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)),url("{{ url_for('static',filename='library.avif') }}");background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:white;text-align:center;}
+.hero h1{letter-spacing:6px;font-size:42px;margin:0;}
+.hero p{margin-top:8px;font-size:16px;opacity:0.9;}
+.content{padding:20px;}
+h2{text-align:center;margin-bottom:25px;}
+table{width:100%;border-collapse:collapse;background:white;margin-bottom:30px;}
+th,td{border:1px solid #ccc;padding:10px;text-align:center;}
+th{background:#222;color:white;}
+.remove-btn{background:crimson;color:white;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;}
+.remove-btn:hover{background:darkred;}
+.back-outline-btn{margin:0 auto;display:block;width:100%;max-width:420px;background:transparent;color:#3b4293;border:2px solid #bfc4ff;padding:14px 0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;}
+.back-outline-btn:hover{background:#eef0ff;border-color:#3b4293;}
+.flash{padding:10px 16px;border-radius:8px;margin:10px 0;font-size:14px;}
+.flash-success{background:#dcfce7;color:#15803d;}
+</style>
+</head>
+<body>
+<div class="hero"><div><h1>LIBRIXA</h1><p>Remove Books</p></div></div>
+<div class="content">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}<div class="flash flash-{{cat}}">{{ msg }}</div>{% endfor %}
+{% endwith %}
+<h2>📕 Remove Books</h2>
+<table>
+<thead><tr><th>Book ID</th><th>Title</th><th>Author</th><th>Quantity</th><th>Action</th></tr></thead>
+<tbody>
+{% for book in books %}
+<tr>
+    <td>{{ book.book_id }}</td>
+    <td>{{ book.title }}</td>
+    <td>{{ book.author }}</td>
+    <td>{{ book.quantity }}</td>
+    <td>
+        <form method="POST" style="display:inline" onsubmit="return confirm('Remove one copy of this book?')">
+            <input type="hidden" name="bookId" value="{{ book.book_id }}">
+            <button class="remove-btn" type="submit">Remove</button>
+        </form>
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<button class="back-outline-btn" onclick="location.href='{{ url_for('manage_books') }}'">Back</button>
+</div>
+<footer style="margin-top:30px;background:#0f172a;color:#cbd5f5;text-align:center;padding:18px;">© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

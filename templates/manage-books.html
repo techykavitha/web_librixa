@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manage Books | LIBRIXA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>.back-btn{margin:40px auto 10px;display:block;background:#3b4293;color:white;border:none;padding:14px 34px;border-radius:999px;font-size:15px;cursor:pointer;box-shadow:0 10px 25px rgba(59,66,147,0.4);}.back-btn:hover{background:#2e357d;}</style>
+</head>
+<body>
+<header class="hero">
+    <div class="header-text">
+        <h1 class="logo-text">LIBRIXA</h1>
+        <p class="logo-tagline">Manage Books</p>
+    </div>
+</header>
+<main class="main-section">
+<div class="card-wrapper">
+    <div class="login-card">
+        <h3>Add Book</h3>
+        <button onclick="location.href='{{ url_for('add_book') }}'">Open</button>
+    </div>
+    <div class="login-card">
+        <h3>Remove Book</h3>
+        <button onclick="location.href='{{ url_for('remove_book') }}'">Open</button>
+    </div>
+</div>
+<button class="back-btn" onclick="location.href='{{ url_for('admin_dashboard') }}'">← Back to Dashboard</button>
+</main>
+<footer>© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

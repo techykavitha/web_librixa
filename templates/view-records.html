@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>View Records | LIBRIXA</title>
+<style>
+body{margin:0;font-family:Arial;background:#f4f6f8;}
+.hero{height:140px;background:linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)),url("{{ url_for('static',filename='library.avif') }}");background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:white;text-align:center;}
+.hero h1{margin:0;letter-spacing:6px;font-size:34px;}
+.hero p{margin-top:6px;font-size:14px;opacity:0.9;}
+.container{padding:20px;}
+.filters{display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap;}
+input{padding:10px;flex:1;border-radius:6px;border:1px solid #ccc;font-size:14px;}
+.alphabet{margin:15px 0;text-align:center;}
+.alphabet button{margin:3px;padding:6px 10px;border:none;border-radius:4px;cursor:pointer;background:#3b4293;color:white;}
+.alphabet button:hover,.alphabet button.active-letter{background:#2e357d;}
+table{width:100%;border-collapse:collapse;background:white;}
+th,td{border:1px solid #ccc;padding:10px;text-align:center;}
+th{background:#222;color:white;}
+.back-btn{margin:25px auto 0;display:block;padding:12px 36px;border-radius:999px;border:none;background:#3b4293;color:white;cursor:pointer;font-size:15px;}
+.back-btn:hover{background:#2e357d;}
+</style>
+</head>
+<body>
+<div class="hero"><div><h1>LIBRIXA</h1><p>View Records</p></div></div>
+<div class="container">
+    <div class="filters">
+        <input type="text" id="titleSearch" placeholder="Search by Book Name" oninput="filterBooks()">
+        <input type="text" id="authorSearch" placeholder="Search by Author" oninput="filterBooks()">
+    </div>
+    <div class="alphabet">
+        <button onclick="setLetter('ALL')" class="active-letter" id="btn-ALL">ALL</button>
+        {% for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' %}
+        <button onclick="setLetter('{{c}}')" id="btn-{{c}}">{{c}}</button>
+        {% endfor %}
+    </div>
+    <table>
+        <thead><tr><th>Book ID</th><th>Title</th><th>Author</th><th>Quantity</th></tr></thead>
+        <tbody id="recordTable"></tbody>
+    </table>
+    <button class="back-btn" onclick="location.href='{{ url_for('admin_dashboard') }}'">← Back to Dashboard</button>
+</div>
+<footer style="margin-top:30px;background:#0f172a;color:#cbd5f5;text-align:center;padding:18px;">© Kavitha | Registration No: 24BCE1739</footer>
+<script>
+const ALL_BOOKS = {{ books | tojson }};
+let currentLetter = 'ALL';
+
+function setLetter(l) {
+    currentLetter = l;
+    document.querySelectorAll('.alphabet button').forEach(b => b.classList.remove('active-letter'));
+    document.getElementById('btn-' + l).classList.add('active-letter');
+    filterBooks();
+}
+
+function filterBooks() {
+    const t = document.getElementById('titleSearch').value.toLowerCase();
+    const a = document.getElementById('authorSearch').value.toLowerCase();
+    const tbody = document.getElementById('recordTable');
+    const filtered = ALL_BOOKS.filter(b => {
+        return b.title.toLowerCase().includes(t)
+            && b.author.toLowerCase().includes(a)
+            && (currentLetter === 'ALL' || b.title.toUpperCase().startsWith(currentLetter));
+    });
+    if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="4">No records found</td></tr>';
+        return;
+    }
+    tbody.innerHTML = filtered.map(b => `<tr><td>${b.book_id}</td><td>${b.title}</td><td>${b.author}</td><td>${b.quantity}</td></tr>`).join('');
+}
+filterBooks();
+</script>
+</body>
+</html>

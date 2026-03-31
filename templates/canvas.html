@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Canvas | LIBRIXA</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* BANNER */
+  .banner {
+    height: 160px;
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url("{{ url_for('static', filename='library.avif') }}");
+    background-size: cover;
+    background-position: center;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; color: white; flex-shrink: 0;
+  }
+  .banner h1 { letter-spacing: 6px; font-size: 34px; }
+  .banner p  { margin-top: 6px; font-size: 16px; opacity: 0.9; }
+
+  /* MAIN */
+  .main { flex: 1; padding: 30px; }
+
+  .page-title {
+    font-size: 22px; font-weight: bold; color: #1e2a6b;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .sep { width: 1px; height: 32px; background: #e2e8f0; }
+
+  .tool-group { display: flex; gap: 6px; align-items: center; }
+  .toolbar label { font-size: 13px; color: #555; white-space: nowrap; }
+
+  .tool-btn {
+    padding: 7px 15px; border-radius: 20px;
+    border: 1.5px solid #c7d2fe;
+    background: #f0f4ff; color: #3b4293;
+    font-size: 13px; cursor: pointer; transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .tool-btn:hover, .tool-btn.active {
+    background: #3b4293; color: white; border-color: #3b4293;
+  }
+  .tool-btn.danger { border-color: #fca5a5; background: #fff5f5; color: #dc2626; }
+  .tool-btn.danger:hover { background: #dc2626; color: white; border-color: #dc2626; }
+  .tool-btn.success { background: #22c55e; color: white; border-color: #22c55e; }
+  .tool-btn.success:hover { background: #16a34a; border-color: #16a34a; }
+
+  /* Colour swatches */
+  .swatches { display: flex; gap: 6px; align-items: center; }
+  .swatch {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid transparent; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .swatch:hover { transform: scale(1.2); }
+  .swatch.selected { border-color: #1e2a6b; transform: scale(1.15); }
+
+  input[type="color"] {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1.5px solid #c7d2fe; padding: 2px; cursor: pointer; background: none;
+  }
+  input[type="range"] { width: 90px; accent-color: #3b4293; }
+
+  /* CANVAS AREA */
+  .canvas-wrap {
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+    cursor: crosshair;
+    position: relative;
+  }
+  #drawCanvas {
+    display: block;
+    width: 100%;
+    height: calc(100vh - 420px);
+    min-height: 340px;
+    touch-action: none;
+  }
+
+  /* Status bar */
+  .statusbar {
+    background: white;
+    border-radius: 0 0 14px 14px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: #9ca3af;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .back-btn {
+    display: block; margin: 20px auto 0;
+    padding: 12px 36px; border-radius: 999px;
+    font-size: 15px; border: none;
+    background: #3b4293; color: white; cursor: pointer;
+  }
+  .back-btn:hover { background: #2e357d; }
+
+  footer {
+    flex-shrink: 0;
+    background: #0f172a; color: #cbd5f5;
+    text-align: center; padding: 18px; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div><h1>LIBRIXA</h1><p>Canvas — Drawing Board</p></div>
+</div>
+
+<div class="main">
+  <div class="page-title">🎨 Canvas</div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+
+    <!-- Tools -->
+    <div class="tool-group">
+      <button class="tool-btn active" id="btnPen"    onclick="setTool('pen')">🖊 Pen</button>
+      <button class="tool-btn"        id="btnLine"   onclick="setTool('line')">📏 Line</button>
+      <button class="tool-btn"        id="btnRect"   onclick="setTool('rect')">⬜ Rect</button>
+      <button class="tool-btn"        id="btnFillRect" onclick="setTool('fillrect')">🟦 Fill Rect</button>
+      <button class="tool-btn"        id="btnCircle" onclick="setTool('circle')">⭕ Circle</button>
+      <button class="tool-btn"        id="btnFillCircle" onclick="setTool('fillcircle')">🔵 Fill Circle</button>
+      <button class="tool-btn"        id="btnText"   onclick="setTool('text')">T Text</button>
+      <button class="tool-btn"        id="btnEraser" onclick="setTool('eraser')">🧹 Eraser</button>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Quick swatches + custom -->
+    <div class="tool-group">
+      <label>Colour:</label>
+      <div class="swatches" id="swatches">
+        <div class="swatch selected" style="background:#1e2a6b" data-color="#1e2a6b"></div>
+        <div class="swatch" style="background:#dc2626" data-color="#dc2626"></div>
+        <div class="swatch" style="background:#16a34a" data-color="#16a34a"></div>
+        <div class="swatch" style="background:#d97706" data-color="#d97706"></div>
+        <div class="swatch" style="background:#7c3aed" data-color="#7c3aed"></div>
+        <div class="swatch" style="background:#0891b2" data-color="#0891b2"></div>
+        <div class="swatch" style="background:#ec4899" data-color="#ec4899"></div>
+        <div class="swatch" style="background:#111827" data-color="#111827"></div>
+      </div>
+      <input type="color" id="colourPicker" value="#1e2a6b" title="Custom colour">
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Size -->
+    <div class="tool-group">
+      <label>Size: <span id="sizeLabel">3</span>px</label>
+      <input type="range" id="sizePicker" min="1" max="60" value="3">
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Opacity -->
+    <div class="tool-group">
+      <label>Opacity: <span id="opacityLabel">100</span>%</label>
+      <input type="range" id="opacityPicker" min="5" max="100" value="100">
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Actions -->
+    <div class="tool-group" style="margin-left:auto;">
+      <button class="tool-btn" onclick="undoCanvas()">↩ Undo</button>
+      <button class="tool-btn" onclick="redoCanvas()">↪ Redo</button>
+      <button class="tool-btn danger" onclick="clearCanvas()">🗑 Clear</button>
+      <button class="tool-btn success" onclick="downloadCanvas()">⬇ Save PNG</button>
+    </div>
+
+  </div>
+
+  <!-- CANVAS -->
+  <div class="canvas-wrap">
+    <canvas id="drawCanvas"></canvas>
+    <div class="statusbar">
+      <span id="coordsLabel">x: 0, y: 0</span>
+      <span>Click &amp; drag to draw · Ctrl+Z undo · Ctrl+Y redo · Right-click cancel shape</span>
+    </div>
+  </div>
+
+  <button class="back-btn" onclick="location.href='{{ url_for('student_dashboard') }}'">← Back to Dashboard</button>
+</div>
+
+<footer>© Kavitha | Registration No: 24BCE1739</footer>
+
+<script>
+(function () {
+  const canvas  = document.getElementById('drawCanvas');
+  const ctx     = canvas.getContext('2d');
+
+  /* ── Resize ── */
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const img  = new Image();
+    img.src    = canvas.toDataURL();
+    canvas.width  = Math.round(rect.width);
+    canvas.height = Math.round(rect.height);
+    img.onload = () => ctx.drawImage(img, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  /* ── State ── */
+  let tool      = 'pen';
+  let isDrawing = false;
+  let startX = 0, startY = 0;
+  let snapshot  = null;
+  const undoStack = [];
+  const redoStack = [];
+
+  /* ── Controls ── */
+  const colourPicker  = document.getElementById('colourPicker');
+  const sizePicker    = document.getElementById('sizePicker');
+  const opacityPicker = document.getElementById('opacityPicker');
+  const sizeLabel     = document.getElementById('sizeLabel');
+  const opacityLabel  = document.getElementById('opacityLabel');
+  const coordsLabel   = document.getElementById('coordsLabel');
+
+  sizePicker.addEventListener('input',    () => sizeLabel.textContent    = sizePicker.value);
+  opacityPicker.addEventListener('input', () => opacityLabel.textContent = opacityPicker.value);
+
+  /* colour picker syncs swatches */
+  colourPicker.addEventListener('input', () => {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+  });
+
+  /* swatch clicks */
+  document.getElementById('swatches').addEventListener('click', e => {
+    const s = e.target.closest('.swatch');
+    if (!s) return;
+    colourPicker.value = s.dataset.color;
+    document.querySelectorAll('.swatch').forEach(x => x.classList.remove('selected'));
+    s.classList.add('selected');
+  });
+
+  /* ── Helpers ── */
+  const getColour  = () => tool === 'eraser' ? '#ffffff' : colourPicker.value;
+  const getSize    = () => parseInt(sizePicker.value);
+  const getOpacity = () => parseInt(opacityPicker.value) / 100;
+
+  function applyCtx() {
+    ctx.globalAlpha   = tool === 'eraser' ? 1 : getOpacity();
+    ctx.strokeStyle   = getColour();
+    ctx.fillStyle     = getColour();
+    ctx.lineWidth     = getSize();
+    ctx.lineCap       = 'round';
+    ctx.lineJoin      = 'round';
+  }
+
+  /* ── Tool switching ── */
+  window.setTool = function(t) {
+    tool = t;
+    const cursors = { pen:'crosshair', eraser:'cell', text:'text' };
+    canvas.style.cursor = cursors[t] || 'crosshair';
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+    const map = {
+      pen:'btnPen', line:'btnLine', rect:'btnRect', fillrect:'btnFillRect',
+      circle:'btnCircle', fillcircle:'btnFillCircle', text:'btnText', eraser:'btnEraser'
+    };
+    document.getElementById(map[t])?.classList.add('active');
+  };
+
+  /* ── Coords ── */
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const src  = e.touches ? e.touches[0] : e;
+    return { x: Math.round(src.clientX - rect.left), y: Math.round(src.clientY - rect.top) };
+  }
+
+  /* ── History ── */
+  function saveUndo() {
+    undoStack.push(canvas.toDataURL());
+    if (undoStack.length > 50) undoStack.shift();
+    redoStack.length = 0;
+  }
+
+  window.undoCanvas = function() {
+    if (!undoStack.length) return;
+    redoStack.push(canvas.toDataURL());
+    restoreDataURL(undoStack.pop());
+  };
+  window.redoCanvas = function() {
+    if (!redoStack.length) return;
+    undoStack.push(canvas.toDataURL());
+    restoreDataURL(redoStack.pop());
+  };
+
+  function restoreDataURL(url) {
+    const img = new Image();
+    img.src   = url;
+    img.onload = () => { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img, 0, 0); };
+  }
+
+  window.clearCanvas   = () => { saveUndo(); ctx.clearRect(0, 0, canvas.width, canvas.height); };
+  window.downloadCanvas = () => {
+    const a = document.createElement('a');
+    a.href     = canvas.toDataURL('image/png');
+    a.download = 'librixa-canvas.png';
+    a.click();
+  };
+
+  /* ── Draw handlers ── */
+  function onStart(e) {
+    e.preventDefault();
+    if (tool === 'text') { addText(getPos(e)); return; }
+    saveUndo();
+    const pos = getPos(e);
+    startX = pos.x; startY = pos.y;
+    isDrawing = true;
+    snapshot  = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    applyCtx();
+    ctx.beginPath();
+    if (tool === 'pen' || tool === 'eraser') ctx.moveTo(startX, startY);
+  }
+
+  function onMove(e) {
+    e.preventDefault();
+    const pos = getPos(e);
+    coordsLabel.textContent = `x: ${pos.x}, y: ${pos.y}`;
+    if (!isDrawing) return;
+    const { x, y } = pos;
+
+    if (tool === 'pen' || tool === 'eraser') {
+      ctx.lineTo(x, y); ctx.stroke(); return;
+    }
+
+    /* shape preview */
+    ctx.putImageData(snapshot, 0, 0);
+    applyCtx();
+    ctx.beginPath();
+
+    if (tool === 'line') {
+      ctx.moveTo(startX, startY); ctx.lineTo(x, y); ctx.stroke();
+
+    } else if (tool === 'rect') {
+      ctx.strokeRect(startX, startY, x - startX, y - startY);
+
+    } else if (tool === 'fillrect') {
+      ctx.fillRect(startX, startY, x - startX, y - startY);
+
+    } else if (tool === 'circle') {
+      const rx = Math.abs(x - startX) / 2, ry = Math.abs(y - startY) / 2;
+      const cx = startX + (x - startX) / 2, cy = startY + (y - startY) / 2;
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+
+    } else if (tool === 'fillcircle') {
+      const rx = Math.abs(x - startX) / 2, ry = Math.abs(y - startY) / 2;
+      const cx = startX + (x - startX) / 2, cy = startY + (y - startY) / 2;
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function onEnd() {
+    if (!isDrawing) return;
+    isDrawing = false; snapshot = null;
+    ctx.globalAlpha = 1;
+  }
+
+  function addText(pos) {
+    const text = prompt('Enter text:');
+    if (!text) return;
+    saveUndo();
+    applyCtx();
+    ctx.font = `${Math.max(14, getSize() * 5)}px Arial`;
+    ctx.fillText(text, pos.x, pos.y);
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── Keyboard ── */
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undoCanvas(); }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'y') { e.preventDefault(); redoCanvas(); }
+  });
+
+  /* ── Event listeners ── */
+  canvas.addEventListener('mousedown',   onStart, { passive: false });
+  canvas.addEventListener('mousemove',   onMove,  { passive: false });
+  canvas.addEventListener('mouseup',     onEnd);
+  canvas.addEventListener('mouseleave',  onEnd);
+  canvas.addEventListener('touchstart',  onStart, { passive: false });
+  canvas.addEventListener('touchmove',   onMove,  { passive: false });
+  canvas.addEventListener('touchend',    onEnd,   { passive: false });
+  canvas.addEventListener('contextmenu', e => { e.preventDefault(); onEnd(); });
+})();
+</script>
+
+</body>
+</html>

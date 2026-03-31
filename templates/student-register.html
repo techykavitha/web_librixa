@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Register | LIBRIXA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .flash { padding:10px 16px; border-radius:8px; margin:10px auto; max-width:380px; font-size:14px; text-align:center; }
+        .flash-error { background:#fee2e2; color:#b91c1c; }
+        .flash-success { background:#dcfce7; color:#15803d; }
+        .form-box label { display:block; font-size:13px; color:#555; margin-bottom:4px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+        .login-link { text-align:center; margin-top:12px; font-size:14px; color:#555; }
+        .login-link a { color:#1e3a8a; font-weight:600; text-decoration:none; }
+        .login-link a:hover { text-decoration:underline; }
+    </style>
+</head>
+<body>
+<header class="hero">
+    <div class="header-text">
+        <h1 class="logo-text">LIBRIXA</h1>
+        <p class="logo-tagline">Student Registration</p>
+    </div>
+</header>
+
+<main class="main-section">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash flash-{{cat}}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+
+    <form class="form-box" method="POST">
+        <h3 style="text-align:center;margin-bottom:20px;color:#1e3a8a;">Create Account</h3>
+
+        <label>Register Number *</label>
+        <input type="text" name="regNo" placeholder="e.g. 24BCE1739" required>
+
+        <label>Full Name *</label>
+        <input type="text" name="name" placeholder="Your Full Name" required>
+
+        <label>Department</label>
+        <select name="department" style="width:100%;padding:12px 14px;margin-bottom:16px;border-radius:10px;border:1px solid #dbe1f1;font-size:15px;">
+            <option value="">Select Department</option>
+            <option value="CSE">Computer Science Engineering</option>
+            <option value="ECE">Electronics & Communication</option>
+            <option value="EEE">Electrical Engineering</option>
+            <option value="MECH">Mechanical Engineering</option>
+            <option value="CIVIL">Civil Engineering</option>
+        </select>
+
+        <label>Year</label>
+        <select name="year" style="width:100%;padding:12px 14px;margin-bottom:16px;border-radius:10px;border:1px solid #dbe1f1;font-size:15px;">
+            <option value="">Select Year</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+        </select>
+
+        <label>Password *</label>
+        <input type="password" name="password" placeholder="Create a password" required>
+
+        <label>Confirm Password *</label>
+        <input type="password" name="confirmPassword" placeholder="Repeat your password" required>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <div class="login-link">
+        Already have an account? <a href="{{ url_for('student_login') }}">Login here</a>
+    </div>
+</main>
+
+<footer>© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

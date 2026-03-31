@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login | LIBRIXA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .flash { padding:10px 16px; border-radius:8px; margin:10px auto; max-width:340px; font-size:14px; }
+        .flash-error { background:#fee2e2; color:#b91c1c; }
+        .flash-success { background:#dcfce7; color:#15803d; }
+    </style>
+</head>
+<body>
+<header class="hero">
+    <div class="header-text">
+        <h1 class="logo-text">LIBRIXA</h1>
+        <p class="logo-tagline">Admin Login</p>
+    </div>
+</header>
+<main class="main-section">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash flash-{{cat}}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <div class="card-wrapper">
+        <div class="login-card">
+            <h3>Admin Login</h3>
+            <form method="POST">
+                <input type="text" name="adminId" placeholder="Admin ID" required><br><br>
+                <div class="password-box">
+                    <input type="password" id="adminPassword" name="adminPassword" placeholder="Password" required>
+                    <span class="toggle-eye" onclick="togglePassword()">👁</span>
+                </div><br>
+                <button type="submit">Login</button>
+            </form>
+            <br>
+            <button class="back-btn" onclick="location.href='{{ url_for('index') }}'">← Back</button>
+        </div>
+    </div>
+</main>
+<footer>© Kavitha | Registration No: 24BCE1739</footer>
+<script>
+function togglePassword() {
+    const p = document.getElementById('adminPassword');
+    p.type = p.type === 'password' ? 'text' : 'password';
+}
+</script>
+</body>
+</html>

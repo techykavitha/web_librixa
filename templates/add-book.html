@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add Book | LIBRIXA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.flash{padding:10px 16px;border-radius:8px;margin:10px auto;max-width:380px;font-size:14px;}
+.flash-error{background:#fee2e2;color:#b91c1c;}
+.flash-success{background:#dcfce7;color:#15803d;}
+</style>
+</head>
+<body>
+<header class="hero">
+    <div class="header-text">
+        <h1 class="logo-text">LIBRIXA</h1>
+        <p class="logo-tagline">Add Book</p>
+    </div>
+</header>
+<main class="main-section">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}<div class="flash flash-{{cat}}">{{ msg }}</div>{% endfor %}
+{% endwith %}
+<form class="form-box" method="POST">
+    <label>Book ID</label>
+    <input type="text" name="bookId" placeholder="e.g. B101" required>
+    <label>Title</label>
+    <input type="text" name="title" placeholder="Book Title" required>
+    <label>Author</label>
+    <input type="text" name="author" placeholder="Author Name" required>
+    <label>Quantity</label>
+    <div class="quantity-row">
+        <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+        <input type="number" id="quantity" name="quantity" value="1" min="1">
+        <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+    </div>
+    <button type="submit">Add Book</button>
+    <button type="button" onclick="location.href='{{ url_for('manage_books') }}'">Back</button>
+</form>
+</main>
+<script>
+function changeQty(v) {
+    let q = document.getElementById('quantity');
+    let n = (parseInt(q.value) || 1) + v;
+    q.value = Math.max(1, n);
+}
+</script>
+<footer>© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

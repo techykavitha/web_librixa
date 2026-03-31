@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | LIBRIXA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 30px auto;
+            max-width: 1000px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px 30px;
+            min-width: 160px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-6px); }
+        .stat-icon { font-size: 2rem; margin-bottom: 8px; }
+        .stat-value { font-size: 2.2rem; font-weight: 700; color: #1e3a8a; }
+        .stat-label { font-size: 13px; color: #6b7280; margin-top: 4px; }
+        .stat-card.red .stat-value { color: crimson; }
+        .stat-card.green .stat-value { color: #15803d; }
+
+        .recent-table {
+            max-width: 900px;
+            margin: 0 auto 40px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+        .recent-table h3 {
+            padding: 16px 20px;
+            background: #1e3a8a;
+            color: white;
+            margin: 0;
+            font-size: 15px;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 11px 16px; text-align: center; font-size: 14px; border-bottom: 1px solid #f0f0f0; }
+        th { background: #f8f9ff; color: #374151; font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f0f4ff; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-blue { background: #dbeafe; color: #1d4ed8; }
+        .badge-red { background: #fee2e2; color: #b91c1c; }
+    </style>
+</head>
+<body>
+<header class="hero">
+    <div class="header-text">
+        <h1 class="logo-text">LIBRIXA</h1>
+        <p class="logo-tagline">Admin Dashboard</p>
+    </div>
+</header>
+
+<main class="main-section">
+    <h2 class="welcome-text">Welcome, Admin 👋</h2>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-value">{{ total_books }}</div>
+            <div class="stat-label">Total Books</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🎓</div>
+            <div class="stat-value">{{ total_students }}</div>
+            <div class="stat-label">Students</div>
+        </div>
+        <div class="stat-card blue">
+            <div class="stat-icon">📤</div>
+            <div class="stat-value">{{ total_borrowed }}</div>
+            <div class="stat-label">Currently Borrowed</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">{{ total_returned }}</div>
+            <div class="stat-label">Returned</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-value">{{ overdue }}</div>
+            <div class="stat-label">Overdue</div>
+        </div>
+    </div>
+
+    <!-- ACTION CARDS -->
+    <div class="card-wrapper">
+        <div class="login-card">
+            <h3>Manage Books</h3>
+            <button onclick="location.href='{{ url_for('manage_books') }}'">Open</button>
+        </div>
+        <div class="login-card">
+            <h3>View Records</h3>
+            <button onclick="location.href='{{ url_for('view_records') }}'">Open</button>
+        </div>
+        <div class="login-card">
+            <h3>Book History</h3>
+            <button onclick="location.href='{{ url_for('book_history') }}'">Open</button>
+        </div>
+    </div>
+
+    <!-- RECENT BORROWS -->
+    {% if recent_borrows %}
+    <div class="recent-table" style="margin-top:40px;">
+        <h3>🕐 Recent Borrow Activity</h3>
+        <table>
+            <thead><tr><th>Student</th><th>Book</th><th>Borrow Date</th><th>Due Date</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for r in recent_borrows %}
+            <tr>
+                <td>{{ r.student.name or r.student.reg_no }}</td>
+                <td>{{ r.book.title }}</td>
+                <td>{{ r.borrow_date.strftime('%d %b %Y') }}</td>
+                <td>{{ r.due_date.strftime('%d %b %Y') }}</td>
+                <td>
+                    {% if r.due_date < now and r.status == 'borrowed' %}
+                        <span class="badge badge-red">Overdue</span>
+                    {% else %}
+                        <span class="badge badge-blue">{{ r.status.title() }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <button class="logout-btn" onclick="location.href='{{ url_for('admin_logout') }}'">Logout</button>
+</main>
+
+<footer>© Kavitha | Registration No: 24BCE1739</footer>
+</body>
+</html>

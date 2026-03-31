@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LIBRIXA | Search & Remove Books</title>
+<style>
+body{font-family:Arial;background:#f4f6f8;padding:20px;}
+h1{text-align:center;}
+.search-box{text-align:center;margin-bottom:20px;}
+input{padding:10px;width:300px;font-size:16px;border:1px solid #ccc;border-radius:6px;}
+table{width:100%;border-collapse:collapse;background:#fff;}
+th,td{border:1px solid #ccc;padding:10px;text-align:center;}
+th{background:#222;color:white;}
+.remove-btn{padding:6px 10px;background:crimson;color:white;border:none;cursor:pointer;border-radius:4px;}
+.remove-btn:hover{background:darkred;}
+.flash{padding:10px 16px;border-radius:8px;margin:10px 0;font-size:14px;}
+.flash-success{background:#dcfce7;color:#15803d;}
+</style>
+</head>
+<body>
+<h1>📚 LIBRIXA – Search & Remove Books</h1>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}<div class="flash flash-{{cat}}">{{ msg }}</div>{% endfor %}
+{% endwith %}
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search by Book ID / Title / Author" oninput="searchBooks()">
+</div>
+<table>
+    <thead><tr><th>Book ID</th><th>Title</th><th>Author</th><th>Quantity</th><th>Action</th></tr></thead>
+    <tbody id="bookTable"></tbody>
+</table>
+<script>
+const ALL_BOOKS = {{ books | tojson }};
+function searchBooks() {
+    const kw = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = ALL_BOOKS.filter(b =>
+        b.book_id.toLowerCase().includes(kw) ||
+        b.title.toLowerCase().includes(kw) ||
+        b.author.toLowerCase().includes(kw)
+    );
+    const tbody = document.getElementById('bookTable');
+    if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="5">No books found</td></tr>'; return; }
+    tbody.innerHTML = filtered.map(b => `
+        <tr>
+            <td>${b.book_id}</td><td>${b.title}</td><td>${b.author}</td><td>${b.quantity}</td>
+            <td>
+                <form method="POST" action="{{ url_for('remove_book') }}" onsubmit="return confirm('Remove one copy?')">
+                    <input type="hidden" name="bookId" value="${b.book_id}">
+                    <button class="remove-btn" type="submit">Remove</button>
+                </form>
+            </td>
+        </tr>`).join('');
+}
+searchBooks();
+</script>
+</body>
+</html>
